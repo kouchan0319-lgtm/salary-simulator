@@ -1,0 +1,920 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#16553b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>個人事業主から正社員へ｜給与・手取りシミュレーション</title>
+<style>
+:root{
+font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic",sans-serif;
+color:#18362b;background:#edf2ef;font-size:16px
+}
+*{box-sizing:border-box}
+body{margin:0}
+main{max-width:760px;margin:auto;padding:16px}
+header{
+background:#16553b;color:white;border-radius:18px;
+padding:22px 20px;margin-bottom:14px;text-align:center
+}
+header h1{font-size:clamp(25px,6vw,34px);line-height:1.5;margin:0}
+header h1 strong{font-size:1.2em}
+.header-sub{
+border-top:1px solid #558771;margin-top:16px;
+padding-top:14px;font-size:18px;font-weight:700
+}
+header p{margin:8px 0 0;color:#c8e4d4;font-size:13px}
+h1{font-size:clamp(22px,5vw,32px);line-height:1.35;margin:8px 0 0}
+h2{font-size:19px;margin:0 0 16px}
+section,details{
+background:white;border:1px solid #dce5df;
+border-radius:16px;margin:12px 0;padding:18px
+}
+label{font-weight:700;display:block}
+input,button{font:inherit}
+input[type=number]{
+width:100%;border:1px solid #cbdcd1;border-radius:9px;
+padding:10px;color:#18362b;background:white;min-width:0
+}
+input[type=range]{
+width:100%;accent-color:#17643d;margin:12px 0;
+height:36px;cursor:pointer;touch-action:pan-y;
+-webkit-tap-highlight-color:transparent
+}
+input[type=radio]{accent-color:#17643d}
+.bounds,.flex{
+display:flex;align-items:center;
+justify-content:space-between;gap:10px
+}
+.bounds,small,.sub{font-size:13px;color:#58695f}
+.field{margin-top:16px}
+.amount{
+font-size:clamp(27px,7vw,39px);font-weight:800;
+line-height:1.25;letter-spacing:-.035em;
+font-variant-numeric:tabular-nums
+}
+.inline-input{
+display:flex;align-items:center;gap:6px;max-width:112px
+}
+.inline-input input{padding:8px;text-align:right;font-weight:700}
+.results{display:grid;gap:12px}
+.result{
+padding:18px;border-radius:13px;
+background:#e9f4ed;color:#17643d
+}
+.result.blue{background:#e9f1fc;color:#235588}
+.result.dark{background:#16553b;color:white}
+.result.red{background:#9a2e2e;color:white}
+.result .sub{color:inherit;opacity:.85}
+.result strong{font-size:16px}
+.result .amount{margin:5px 0 12px}
+.divider{border-top:1px solid currentColor;opacity:.2;margin:12px 0}
+.metric{
+display:flex;justify-content:space-between;
+align-items:baseline;gap:10px;font-size:14px;margin-top:8px
+}
+.metric b{text-align:right;font-size:16px}
+.chart-row{margin:12px 0}
+.bar{
+height:15px;background:#e7ece8;
+border-radius:5px;overflow:hidden;margin-top:7px
+}
+.bar i{display:block;height:100%;border-radius:5px}
+.chart-row b{font-variant-numeric:tabular-nums}
+.monthly{
+display:grid;grid-template-columns:35px 1fr 48px;
+gap:8px;align-items:center;font-size:14px;margin:6px 0
+}
+.monthly .bar{margin:0;height:14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.insurance{padding:14px;border-radius:12px}
+.insurance.orange{background:#fff0df;color:#98590e}
+.insurance.blue{background:#e9f1fc;color:#24558c}
+.insurance b{
+display:block;font-size:clamp(19px,5vw,24px);margin-top:5px
+}
+details{padding:0}
+summary{
+display:flex;align-items:center;justify-content:space-between;
+list-style:none;padding:18px;cursor:pointer;font-weight:800;gap:8px
+}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"＋";font-size:23px;color:#16553b}
+details[open] summary::after{content:"−"}
+.content{border-top:1px solid #e0e9e2;padding:16px}
+table{
+width:100%;border-collapse:collapse;
+font-size:14px;font-variant-numeric:tabular-nums
+}
+th,td{padding:10px 5px;border-bottom:1px solid #e4ebe6;text-align:right}
+th{font-size:12px;color:#53665a}
+td:first-child,th:first-child{text-align:left}
+td:not(:first-child){white-space:nowrap}
+button,.button{
+border:none;border-radius:11px;padding:15px 12px;
+font-weight:800;cursor:pointer;display:flex;align-items:center;
+justify-content:center;text-decoration:none;gap:8px;font-size:16px
+}
+button:active,.button:active{opacity:.8}
+.line{background:#06c755;color:white}
+.save{background:#16553b;color:white}
+.reset{
+background:white;border:1px solid #cbdcd1;color:#365345;
+width:100%;padding:10px;margin-top:10px;font-size:14px
+}
+.actions{
+display:grid;grid-template-columns:1fr 1fr;
+gap:10px;margin:16px 0 0
+}
+.note{font-size:12px;color:#65776b;line-height:1.7;margin:12px 4px}
+.status{
+min-height:1.2em;text-align:center;
+color:#17643d;font-size:13px;line-height:1.5
+}
+.action-icon{font-size:20px}
+.green{color:#17643d}
+.radio{display:block;font-size:14px;font-weight:500;margin:9px 0}
+.legend{font-size:12px;margin-top:10px;color:#65776b}
+.detail-title{margin:22px 0 8px;font-size:17px}
+.detail-title:first-child{margin-top:0}
+.footlink{color:inherit}
+button:focus-visible,a:focus-visible,
+summary:focus-visible,input:focus-visible{
+outline:3px solid #c79a48;outline-offset:2px
+}
+@media(max-width:390px){
+main{padding:10px}
+section,.content{padding:13px}
+summary{padding:16px 13px}
+table{font-size:12px}
+th,td{padding:9px 3px}
+.actions{gap:6px}
+button,.button{font-size:15px}
+.amount{letter-spacing:-.04em}
+}
+</style>
+</head>
+<body>
+<main>
+
+<header>
+<h1>個人事業主から<br><strong>正社員へ</strong></h1>
+<div class="header-sub">給与・手取りシミュレーション</div>
+<p>売上・手取り・会社負担を簡単計算</p>
+</header>
+
+<section aria-label="売上と給与の入力">
+<div class="flex">
+<label for="salesNum">月間売上（税抜）</label>
+<div class="inline-input">
+<input id="salesNum" type="number" min="30" max="200" step="1" inputmode="numeric" aria-label="月間売上 万円">
+<span>万</span>
+</div>
+</div>
+<div class="amount green" id="salesDisplay"></div>
+<input type="range" id="sales" min="30" max="200" step="1" aria-label="月間売上 万円">
+<div class="bounds"><span>30万円</span><span>200万円</span></div>
+
+<div class="divider"></div>
+
+<div class="flex">
+<label for="salaryNum">社員の額面給与</label>
+<div class="inline-input">
+<input id="salaryNum" type="number" min="20" max="150" step="1" inputmode="numeric" aria-label="額面給与 万円">
+<span>万</span>
+</div>
+</div>
+<div class="amount" id="salaryDisplay"></div>
+<input type="range" id="salary" min="20" max="150" step="1" aria-label="社員の額面給与 万円">
+<div class="bounds"><span>20万円</span><span>150万円</span></div>
+</section>
+
+<section class="results" aria-live="polite">
+
+<div class="result">
+<strong>社員の手取り／月</strong>
+<div class="amount" id="net"></div>
+<div class="divider"></div>
+<div class="metric">額面年収<b id="annualGross"></b></div>
+<div class="metric">年間手取り<b id="annualNet"></b></div>
+</div>
+
+<div class="result blue">
+<strong>会社の総支出／通常月</strong>
+<div class="amount" id="monthlyCost"></div>
+<div class="sub">給与・会社負担保険料・交通費・駐車場代</div>
+</div>
+
+<div class="result dark" id="profitCard">
+<strong>会社に残る金額／通常月</strong>
+<div class="amount" id="monthlyProfit"></div>
+<div class="divider"></div>
+<div class="sub">会社に残る金額／年間</div>
+<div class="amount" id="annualProfit"></div>
+<div class="metric">年間残額率<b id="margin"></b></div>
+</div>
+
+</section>
+
+<div class="actions">
+<a class="button line" id="lineShare" href="https://line.me/">
+<span class="action-icon" aria-hidden="true">●</span> LINE共有
+</a>
+<button class="save" id="save">
+<span class="action-icon" aria-hidden="true">↓</span> CSV保存
+</button>
+</div>
+
+<button type="button" id="copyShare" class="reset" style="font-size:13px;margin:8px 0">
+LINEが開かない場合は共有文をコピー
+</button>
+<div class="status" role="status" id="status"></div>
+
+<section>
+<h2>年間収支</h2>
+<div id="chart"></div>
+</section>
+
+<details id="attendance">
+<summary>
+<div>
+出勤日数・経費設定<br>
+<span class="sub" id="attendanceSummary"></span>
+</div>
+</summary>
+<div class="content">
+
+<div class="flex">
+<label for="days">通常月の出勤日数</label>
+<b id="daysDisplay"></b>
+</div>
+<input type="range" id="days" min="15" max="28" step="1">
+
+<div class="flex">
+<label for="holiday">大型連休の休み（各月）</label>
+<b id="holidayDisplay"></b>
+</div>
+<input type="range" id="holiday" min="0" max="12" step="1">
+
+<div id="months"></div>
+<div class="legend">🟠 正月・ゴールデンウィーク・お盆　🟢 通常月</div>
+
+<div class="divider"></div>
+
+<div class="grid">
+<label>
+交通費／1日（円）
+<input id="travel" type="number" min="0" max="100000" step="100" inputmode="numeric">
+</label>
+
+<label>
+駐車場代／1日（円）
+<input id="parking" type="number" min="0" max="100000" step="100" inputmode="numeric">
+</label>
+</div>
+
+<div class="metric">年間経費合計<b id="annualExpense"></b></div>
+<div class="divider"></div>
+
+<label>年間売上の計算方法</label>
+<label class="radio">
+<input type="radio" name="salesMode" value="fixed">
+毎月同じ売上
+</label>
+<label class="radio">
+<input type="radio" name="salesMode" value="days">
+大型連休は売上も減らす
+</label>
+
+</div>
+</details>
+
+<details id="details">
+<summary>
+<div>
+詳しい計算明細を見る<br>
+<span class="sub">社会保険料・税金・人件費・経費</span>
+</div>
+</summary>
+
+<div class="content">
+
+<h2 class="detail-title">社会保険料等（月額）</h2>
+
+<div class="grid">
+<div class="insurance orange">
+本人負担<b id="personIns"></b>
+</div>
+<div class="insurance blue">
+会社負担<b id="companyIns"></b>
+</div>
+</div>
+
+<div id="insTable"></div>
+
+<h2 class="detail-title">社員の給与明細</h2>
+<div id="salaryTable"></div>
+
+<h2 class="detail-title">会社の収支明細</h2>
+<div id="companyTable"></div>
+
+</div>
+</details>
+
+<button class="reset" id="reset">リセット</button>
+
+<p class="note">
+2026年制度・東京都・建設業・40歳未満・扶養なし・賞与なしの概算。
+住民税等は翌年度の負担を月割り。
+交通費・駐車場代は会社の業務経費扱い
+（通勤手当として支給する場合は別計算）。
+その他の経費・法人税は含みません。
+実際の給与計算には給与担当者等による確認が必要です。
+</p>
+
+</main>
+
+<script>
+"use strict";
+
+const $=id=>document.getElementById(id);
+const yen=v=>Math.round(v).toLocaleString("ja-JP")+"円";
+
+const defaults={
+sales:120,
+salary:80,
+days:23,
+holiday:5,
+travel:2000,
+parking:1500,
+salesMode:"fixed"
+};
+
+const limits={
+sales:[30,200],
+salary:[20,150],
+days:[15,28],
+holiday:[0,12],
+travel:[0,100000],
+parking:[0,100000]
+};
+
+const key="golitech-payroll-v1";
+let state={...defaults};
+
+try{
+let saved=JSON.parse(localStorage.getItem(key));
+if(saved&&typeof saved==="object"){
+for(const k of Object.keys(defaults)){
+if(k==="salesMode"){
+state[k]=saved[k]==="days"?"days":"fixed";
+}else if(Number.isFinite(saved[k])){
+state[k]=Math.max(
+limits[k][0],
+Math.min(limits[k][1],Math.round(saved[k]))
+);
+}
+}
+}
+}catch{}
+
+const levels=[
+58,68,78,88,98,104,110,118,126,134,142,150,
+160,170,180,190,200,220,240,260,280,300,320,
+340,360,380,410,440,470,500,530,560,590,620,
+650,680,710,750,790,830,880,930,980,1030,
+1090,1150,1210,1270,1330,1390
+];
+
+function calc(s){
+
+const g=s.salary*10000;
+
+const std=levels.reduce((a,b)=>
+Math.abs(b*1000-g)<=Math.abs(a*1000-g)?b:a
+)*1000;
+
+const pension=Math.min(650000,Math.max(88000,std));
+
+// 本人負担社会保険料
+
+const health=Math.round(std*.04925);
+const support=Math.round(std*.00115);
+const pensionFee=Math.round(pension*.0915);
+const employment=Math.round(g*.006);
+
+const personalInsurance=
+health+support+pensionFee+employment;
+
+// 会社負担社会保険料
+
+const companyEmployment=Math.round(g*.0105);
+const companyChild=Math.round(pension*.0036);
+const companyAccident=Math.round(g*.0095);
+
+const companyInsurance=
+health+support+pensionFee+
+companyEmployment+companyChild+companyAccident;
+
+// 年収・税金計算
+
+const annual=g*12;
+
+const deduction=
+annual<=2200000?740000:
+annual<=3600000?annual*.3+80000:
+annual<=6600000?annual*.2+440000:
+annual<=8500000?annual*.1+1100000:
+1950000;
+
+const income=Math.max(0,annual-deduction);
+
+const base=
+income<=4890000?1040000:
+income<=6550000?670000:
+620000;
+
+const taxable=Math.max(
+0,
+Math.floor((income-personalInsurance*12-base)/1000)*1000
+);
+
+const rate=
+taxable<=1950000?[.05,0]:
+taxable<=3300000?[.1,97500]:
+taxable<=6950000?[.2,427500]:
+taxable<=9000000?[.23,636000]:
+[.33,1536000];
+
+const incomeTax=Math.round(
+Math.max(0,taxable*rate[0]-rate[1])*1.021
+);
+
+const residentBase=Math.max(
+0,
+Math.floor(
+(income-personalInsurance*12-430000)/1000
+)*1000
+);
+
+const residentTax=Math.max(
+0,residentBase*.1-2500
+)+5000;
+
+const annualNet=
+annual-personalInsurance*12-incomeTax-residentTax;
+
+// 出勤日数・大型連休
+
+const holidayDays=Math.max(0,s.days-s.holiday);
+const annualDays=s.days*9+holidayDays*3;
+
+// 交通費・駐車場代
+
+const monthlyExpense=(s.travel+s.parking)*s.days;
+const annualExpense=(s.travel+s.parking)*annualDays;
+
+// 会社収支
+
+const monthlySales=s.sales*10000;
+
+const annualSales=Math.round(
+s.salesMode==="fixed"
+?monthlySales*12
+:monthlySales*annualDays/s.days
+);
+
+const monthlyCost=g+companyInsurance+monthlyExpense;
+const annualCost=(g+companyInsurance)*12+annualExpense;
+
+const monthlyProfit=monthlySales-monthlyCost;
+const annualProfit=annualSales-annualCost;
+
+return {
+g,std,pension,health,support,pensionFee,
+employment,personalInsurance,companyEmployment,
+companyChild,companyAccident,companyInsurance,
+annual,incomeTax,residentTax,annualNet,
+holidayDays,annualDays,monthlyExpense,annualExpense,
+monthlySales,annualSales,monthlyCost,annualCost,
+monthlyProfit,annualProfit,
+margin:annualProfit/annualSales*100
+};
+}
+
+function rows(r,s){
+return {
+insurance:[
+["健康保険",r.health,r.health],
+["子ども・子育て支援金",r.support,r.support],
+["厚生年金",r.pensionFee,r.pensionFee],
+["雇用保険",r.employment,r.companyEmployment],
+["労災保険",0,r.companyAccident],
+["子育て拠出金",0,r.companyChild],
+["合計",r.personalInsurance,r.companyInsurance]
+],
+
+salary:[
+["額面給与",r.g,r.annual],
+["本人負担保険料",r.personalInsurance,r.personalInsurance*12],
+["所得税・復興特別所得税",Math.round(r.incomeTax/12),r.incomeTax],
+["住民税等（所得割10%）",Math.round(r.residentTax/12),r.residentTax],
+["手取り",Math.round(r.annualNet/12),r.annualNet]
+],
+
+company:[
+["売上",r.monthlySales,r.annualSales],
+["社員給与",r.g,r.annual],
+["会社負担保険料",r.companyInsurance,r.companyInsurance*12],
+["交通費",s.travel*s.days,s.travel*r.annualDays],
+["駐車場代",s.parking*s.days,s.parking*r.annualDays],
+["総支出",r.monthlyCost,r.annualCost],
+["残額",r.monthlyProfit,r.annualProfit]
+]
+};
+}
+
+function table(id,heads,data){
+$(id).innerHTML=
+"<table><thead><tr>"+
+heads.map(h=>"<th>"+h+"</th>").join("")+
+"</tr></thead><tbody>"+
+data.map(row=>
+"<tr><td>"+row[0]+"</td>"+
+"<td>"+yen(row[1])+"</td>"+
+"<td>"+yen(row[2])+"</td></tr>"
+).join("")+
+"</tbody></table>";
+}
+
+// LINE共有用文章
+
+function shareText(r){
+return [
+"個人事業主から正社員へ｜給与・手取りシミュレーション",
+"月間売上（税抜）："+yen(r.monthlySales),
+"額面給与："+yen(r.g),
+"額面年収："+yen(r.annual),
+"毎月の手取り："+yen(r.annualNet/12),
+"年間手取り："+yen(r.annualNet),
+"本人負担保険料／月："+yen(r.personalInsurance),
+"会社負担保険料／月："+yen(r.companyInsurance),
+"住民税等／年："+yen(r.residentTax),
+"年間出勤日数："+r.annualDays+"日",
+"年間交通費・駐車場代："+yen(r.annualExpense),
+"会社総支出／通常月："+yen(r.monthlyCost),
+"会社残額／通常月："+yen(r.monthlyProfit),
+"会社残額／年間："+yen(r.annualProfit),
+"※2026年度制度による概算・法人税等控除前"
+].join("\n");
+}
+
+// 画面へのリアルタイム反映
+
+function render(){
+
+const r=calc(state);
+const data=rows(r,state);
+
+for(const [id,v] of Object.entries({
+salesDisplay:r.monthlySales,
+salaryDisplay:r.g,
+net:r.annualNet/12,
+annualGross:r.annual,
+annualNet:r.annualNet,
+monthlyCost:r.monthlyCost,
+monthlyProfit:r.monthlyProfit,
+annualProfit:r.annualProfit,
+personIns:r.personalInsurance,
+companyIns:r.companyInsurance,
+annualExpense:r.annualExpense
+})){
+$(id).textContent=yen(v);
+}
+
+$("margin").textContent=r.margin.toFixed(1)+"%";
+
+$("profitCard").className=
+"result "+(r.annualProfit<0?"red":"dark");
+
+$("daysDisplay").textContent=state.days+"日";
+$("holidayDisplay").textContent=state.holiday+"日";
+
+$("attendanceSummary").textContent=
+"年間"+r.annualDays+"日 ／ 通常月"+state.days+"日";
+
+// 年間収支グラフ
+
+const max=Math.max(
+r.annualSales,r.annualCost,Math.abs(r.annualProfit),1
+);
+
+$("chart").innerHTML=[
+["年間売上",r.annualSales,"#31875c"],
+["年間支出",r.annualCost,"#4785c8"],
+["年間残額",r.annualProfit,r.annualProfit>=0?"#e39a43":"#b94545"]
+].map(x=>
+'<div class="chart-row">'+
+'<div class="flex"><span>'+x[0]+'</span>'+
+'<b>'+yen(x[1])+'</b></div>'+
+'<div class="bar"><i style="width:'+
+Math.abs(x[1])/max*100+
+'%;background:'+x[2]+'"></i></div></div>'
+).join("");
+
+// 月別出勤日数グラフ
+
+$("months").innerHTML=Array.from({length:12},(_,i)=>{
+let m=i+1;
+let off=[1,5,8].includes(m);
+let d=off?r.holidayDays:state.days;
+
+return '<div class="monthly"><span>'+m+'月</span>'+
+'<div class="bar"><i style="width:'+d/28*100+
+'%;background:'+(off?"#e5a340":"#31875c")+
+'"></i></div><span>'+d+'日</span></div>';
+}).join("");
+
+table("insTable",["内訳","本人負担","会社負担"],data.insurance);
+table("salaryTable",["項目","月額","年額"],data.salary);
+table("companyTable",["項目","通常月","年間"],data.company);
+
+// LINE公式共有リンク
+
+$("lineShare").href=
+"https://line.me/R/share?text="+
+encodeURIComponent(shareText(r));
+
+// 自動保存
+
+try{
+localStorage.setItem(key,JSON.stringify(state));
+}catch{}
+
+}
+
+function sync(){
+for(const k of Object.keys(limits)){
+$(k).value=state[k];
+}
+$("salesNum").value=state.sales;
+$("salaryNum").value=state.salary;
+
+document.querySelectorAll('[name=salesMode]').forEach(el=>
+el.checked=el.value===state.salesMode
+);
+
+render();
+}
+
+function change(k,e,final=false){
+
+if(e.target.value===""){
+if(final)e.target.value=state[k];
+return;
+}
+
+let n=Number(e.target.value);
+
+if(!Number.isFinite(n))return;
+
+if(
+!final&&e.target.type==="number"&&
+(n<limits[k][0]||n>limits[k][1])
+)return;
+
+n=Math.max(
+limits[k][0],
+Math.min(limits[k][1],Math.round(n))
+);
+
+state[k]=n;
+$(k).value=n;
+
+if(k==="sales"||k==="salary"){
+$(k+"Num").value=n;
+}
+
+render();
+}
+
+// スライダーの操作
+
+for(const k of Object.keys(limits)){
+$(k).addEventListener("input",e=>change(k,e));
+$(k).addEventListener("change",e=>change(k,e,true));
+}
+
+for(const k of ["sales","salary"]){
+$(k+"Num").addEventListener("input",e=>change(k,e));
+$(k+"Num").addEventListener("change",e=>change(k,e,true));
+}
+
+document.querySelectorAll('[name=salesMode]').forEach(el=>
+el.addEventListener("change",()=>{
+state.salesMode=el.value;
+render();
+})
+);
+
+// リセット
+
+$("reset").addEventListener("click",()=>{
+state={...defaults};
+$("attendance").open=false;
+$("details").open=false;
+sync();
+$("status").textContent="初期設定に戻しました。";
+});
+
+// CSV保存用データ
+
+function csvRows(r,s){
+
+const d=rows(r,s);
+
+const list=[
+["個人事業主から正社員へ｜給与・手取りシミュレーション"],
+["作成日",new Date().toLocaleDateString("ja-JP")],
+["計算条件","値"],
+["月間売上（税抜）",r.monthlySales],
+["額面給与",r.g],
+["通常月出勤日数",s.days],
+["大型連休休み（各月）",s.holiday],
+["年間出勤日数",r.annualDays],
+["交通費／日",s.travel],
+["駐車場代／日",s.parking],
+["売上計算",s.salesMode==="fixed"?"毎月同じ売上":"大型連休は売上も減らす"],
+[],
+["社会保険料等（月額）","本人負担","会社負担"],
+...d.insurance,
+[],
+["社員の給与明細","月額","年間"],
+...d.salary,
+[],
+["会社の収支明細","通常月","年間"],
+...d.company,
+["年間残額率（%）","",Number(r.margin.toFixed(1))],
+[],
+["月別収支","出勤日数","売上（税抜）","交通費","駐車場代","給与","会社負担保険料","総支出","残額"]
+];
+
+let allocatedSales=0;
+
+for(let m=1;m<=12;m++){
+
+const days=[1,5,8].includes(m)?r.holidayDays:s.days;
+
+const sales=m===12
+?r.annualSales-allocatedSales
+:Math.round(
+s.salesMode==="fixed"
+?r.monthlySales
+:r.monthlySales*days/s.days
+);
+
+allocatedSales+=sales;
+
+const travel=s.travel*days;
+const parking=s.parking*days;
+const cost=r.g+r.companyInsurance+travel+parking;
+
+list.push([
+m+"月",
+days,
+sales,
+travel,
+parking,
+r.g,
+r.companyInsurance,
+cost,
+sales-cost
+]);
+}
+
+list.push([
+"年間合計",
+r.annualDays,
+r.annualSales,
+s.travel*r.annualDays,
+s.parking*r.annualDays,
+r.annual,
+r.companyInsurance*12,
+r.annualCost,
+r.annualProfit
+],[],[
+"注記",
+"2026年制度・東京都・建設業・40歳未満・扶養なし・賞与なしの概算。住民税等は翌年度負担。業務経費扱い。その他経費・法人税等は除外。"
+]);
+
+return list;
+}
+
+// LINEが開かない場合のコピー機能
+
+$("copyShare").addEventListener("click",async()=>{
+
+const message=shareText(calc(state));
+
+try{
+
+if(!navigator.clipboard){
+throw new Error("clipboard unavailable");
+}
+
+await navigator.clipboard.writeText(message);
+
+$("status").textContent=
+"共有文をコピーしました。LINEのトークに貼り付けてください。";
+
+}catch{
+
+const a=document.createElement("textarea");
+a.value=message;
+a.setAttribute("readonly","");
+a.style.position="fixed";
+a.style.top="0";
+a.style.opacity="0";
+document.body.appendChild(a);
+
+a.select();
+a.setSelectionRange(0,a.value.length);
+
+let ok=false;
+
+try{
+ok=document.execCommand("copy");
+}catch{}
+
+a.remove();
+
+if(ok){
+
+$("status").textContent=
+"共有文をコピーしました。LINEに貼り付けてください。";
+
+}else{
+
+window.prompt(
+"共有文をコピーしてLINEに貼り付けてください。",
+message
+);
+
+$("status").textContent="共有文を表示しました。";
+
+}
+
+}
+
+});
+
+// CSV保存ボタン
+
+$("save").addEventListener("click",()=>{
+
+const r=calc(state);
+
+const csv="\uFEFF"+
+csvRows(r,state).map(row=>
+row.map(v=>
+typeof v==="number"
+?String(v)
+:'"'+String(v).replace(/"/g,'""')+'"'
+).join(",")
+).join("\r\n");
+
+const blob=new Blob(
+[csv],
+{type:"text/csv;charset=utf-8"}
+);
+
+const url=URL.createObjectURL(blob);
+const a=document.createElement("a");
+
+a.href=url;
+
+a.download=
+"給与・手取り試算_"+
+new Date().toLocaleDateString("sv-SE")+
+".csv";
+
+document.body.appendChild(a);
+a.click();
+a.remove();
+
+setTimeout(()=>URL.revokeObjectURL(url),30000);
+
+$("status").textContent=
+"CSV保存を開始しました。Excelなどで開けます。";
+
+});
+
+// 初期画面表示
+
+sync();
+
+</script>
+</body>
+</html>
